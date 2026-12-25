@@ -11,6 +11,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Unpack project archive
+        run: |
+          archive=$(find . -maxdepth 1 -name '*.zip' -print -quit)
+          if [ -n "$archive" ]; then
+            unzip -o "$archive" -d unpacked
+            project_dir=$(find unpacked -mindepth 1 -maxdepth 1 -type d -print -quit)
+          else
+            project_dir="."
+          fi
+          echo "PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -24,9 +34,10 @@ jobs:
           python3 -m pip install buildozer cython==0.29.36
       - name: Build debug APK
         run: buildozer android debug
+        working-directory: ${{ env.PROJECT_DIR }}
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: beauty-salon-debug-apk
-          path: bin/*.apk
+          path: ${{ env.PROJECT_DIR }}/bin/*.apk
           if-no-files-found: error
