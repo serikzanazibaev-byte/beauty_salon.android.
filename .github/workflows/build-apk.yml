@@ -33,7 +33,9 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install buildozer cython==0.29.36
       - name: Pin Android build-tools version
-        run: sed -i '/^android.api *=/a android.build_tools_version = 35.0.0' "$PROJECT_DIR/buildozer.spec"
+        run: |
+          sed -i '/^\[app\]/a android.build_tools_version = 35.0.0' "$PROJECT_DIR/buildozer.spec"
+          grep -n "android.build_tools_version" "$PROJECT_DIR/buildozer.spec"
       - name: Build debug APK
         run: buildozer android debug
         working-directory: ${{ env.PROJECT_DIR }}
